@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>坐騎補給站 Ride-Pitstop 油價追蹤</title>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <main>
+    <h1>坐騎補給站 Ride-Pitstop 油價追蹤</h1>
+     <!-- 新增：坐騎照片展示區 -->
+    <section class="garage-showcase" aria-label="坐騎照片">
+      <figure class="ride-photo">
+        <img src="/images/ride.jpg" alt="我的坐騎機車照片">
+        <figcaption><span>PITSTOP BAY</span>
+  <small>
+    圖片來源：
+    <a href="https://www.bikewale.com/yamaha-bikes/mt-15-2020-2021/images/left-rear-three-quarter-279787/" target="_blank" rel="noopener noreferrer">
+      車庫圖庫
+    </a>
+  </small></figcaption>
+      </figure>
+    </section>
+    <form>
+      <p>
+        <label for="adjustment_date">調價日期</label>
+        <input id="adjustment_date" name="adjustment_date" type="date" required>
+      </p>
+      <p>
+        <label for="unleaded_92">92 無鉛汽油</label>
+        <input id="unleaded_92" name="unleaded_92" type="number" min="0" step="0.1" required>
+      </p>
+      <p>
+        <label for="unleaded_95">95 無鉛汽油</label>
+        <input id="unleaded_95" name="unleaded_95" type="number" min="0" step="0.1" required>
+      </p>
+      <button type="submit">送出</button>
+    </form>
+    <p id="result-message" role="status" aria-live="polite"></p>
+     <!-- 新增：油價趨勢圖表區塊 -->
+    <section aria-labelledby="price-chart-title">
+      <h2 id="price-chart-title">油價走勢圖</h2>
+      <div class="chart-wrapper">
+        <canvas id="priceChart"></canvas>
+      </div>
+    </section>
+    <section aria-labelledby="price-data-title">
+      <h2 id="price-data-title">所有調價資料</h2>
+      <p id="price-data-status" role="status" aria-live="polite"></p>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="price-table-caption">
+        <table>
+          <caption id="price-table-caption">調價日期與油價資料</caption>
+          <thead>
+            <tr>
+              <th scope="col">調價日期</th>
+              <th scope="col">92 無鉛汽油</th>
+              <th scope="col">95 無鉛汽油</th>
+            </tr>
+          </thead>
+          <tbody id="price-data"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="/javascripts/insert.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+/* =========================================
+   坐騎補給站 Ride-Pitstop - 科技風車庫主題
+   配色：純白、科技冷灰、淺藍色
+   ========================================= */
+
+:root {
+  /* 背景與表面色 */
+  --bg-garage: #eef2f6;
+  --surface-card: #ffffff;
+  --surface-subtle: #f4f7fa;
+
+  /* 邊框與分隔線 */
+  --border-light: #d7e1ec;
+  --border-focus: #38bdf8;
+
+  /* 文字顏色 */
+  --text-primary: #1e293b;
+  --text-secondary: #526277;
+  --text-muted: #7c8da3;
+
+  /* 品牌強調色（淺藍科技感） */
+  --accent-blue: #0ea5e9;
+  --accent-light: #38bdf8;
+  --accent-soft: #e0f2fe;
+  --accent-glow: rgba(56, 189, 248, 0.25);
+
+  /* 狀態色 */
+  --status-bg: #f0f9ff;
+  --status-border: #bae6fd;
+
+  /* 尺寸與圓角 */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+/* 基礎重置 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 2rem 1rem 4rem;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  color: var(--text-primary);
+  background-color: var(--bg-garage);
+  /* 科技風車庫微細工程網格背景 */
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* 主容器：車庫中控面板 */
+main {
+  max-width: 820px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* 標題設計 */
+h1 {
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  background: var(--surface-card);
+  border: 1px solid var(--border-light);
+  border-left: 5px solid var(--accent-blue);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+h1::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-light);
+  box-shadow: 0 0 8px var(--accent-light);
+  flex-shrink: 0;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+h2::before {
+  content: "//";
+  color: var(--accent-blue);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 700;
+}
+
+/* 表單區塊：模組化卡片 */
+form {
+  background: var(--surface-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  align-items: end;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 卡片頂部淺藍飾條 */
+form::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-light), var(--accent-blue), transparent);
+}
+
+form p {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+
+/* 輸入框樣式 */
+input[type="date"],
+input[type="number"] {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  font-size: 1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans TC", monospace;
+  color: var(--text-primary);
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+input[type="date"]:hover,
+input[type="number"]:hover {
+  border-color: #b4c6d9;
+}
+
+input[type="date"]:focus,
+input[type="number"]:focus {
+  background-color: var(--surface-card);
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* 送出按鈕 */
+button[type="submit"] {
+  grid-column: 1 / -1;
+  justify-self: end;
+  padding: 0.7rem 2.2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+button[type="submit"]:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.38);
+  transform: translateY(-1px);
+}
+
+button[type="submit"]:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(14, 165, 233, 0.25);
+}
+
+button[type="submit"]:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* 狀態訊息列 */
+#result-message:not(:empty),
+#price-data-status:not(:empty) {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  color: #0369a1;
+  background-color: var(--status-bg);
+  border: 1px solid var(--status-border);
+  border-left: 4px solid var(--accent-blue);
+  border-radius: var(--radius-sm);
+}
+
+#price-data-status:not(:empty) {
+  margin-bottom: 1rem;
+}
+
+/* 資料表格區塊 */
+section {
+  background: var(--surface-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+
+.table-wrapper:focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 2px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+caption {
+  padding: 0.65rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: left;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border-light);
+  letter-spacing: 0.04em;
+}
+
+thead th {
+  padding: 0.85rem 1.25rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #0c4a6e;
+  background: var(--accent-soft);
+  border-bottom: 2px solid #bae6fd;
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: 0.85rem 1.25rem;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-light);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans TC", monospace;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr:nth-child(even) {
+  background-color: #f8fafc;
+}
+
+tbody tr:hover {
+  background-color: #f0f9ff;
+  transition: background-color 0.15s ease;
+}
+
+/* 價格欄位（第 2、3 欄）靠右或微調強調 */
+thead th:nth-child(2),
+thead th:nth-child(3),
+tbody td:nth-child(2),
+tbody td:nth-child(3) {
+  text-align: right;
+}
+
+/* 響應式設計：手機版自動改為單欄 */
+@media (max-width: 640px) {
+  body {
+    padding: 1rem 0.75rem 3rem;
+  }
+
+  h1 {
+    font-size: 1.25rem;
+    padding: 1rem 1.2rem;
+  }
+
+  form {
+    grid-template-columns: 1fr;
+    padding: 1.25rem;
+  }
+
+  button[type="submit"] {
+    width: 100%;
+    justify-self: stretch;
+  }
+
+  section {
+    padding: 1.25rem;
+  }
+
+  thead th,
+  tbody td {
+    padding: 0.75rem 0.85rem;
+  }
+}
+/* 圖表容器 */
+.chart-wrapper {
+  position: relative;
+  width: 100%;
+  height: 300px;
+}
+
+@media (max-width: 640px) {
+  .chart-wrapper {
+    height: 240px;
+  }
+}
+/* 坐騎照片展示區 */
+.garage-showcase {
+  padding: 0.75rem;
+}
+
+.ride-photo {
+  position: relative;
+  margin: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+  background: var(--surface-subtle);
+}
+
+.ride-photo img {
+  display: block;
+  width: 100%;
+  height: 420px;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* 右下角車庫編號標籤 */
+.ride-photo figcaption {
+  position: center 80%;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.65);
+  border-radius: var(--radius-sm);
+  backdrop-filter: blur(4px);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@media (max-width: 640px) {
+  .ride-photo img {
+    height: 200px;
+  }
+}
