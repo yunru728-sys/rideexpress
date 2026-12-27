@@ -1,8 +1,117 @@
-const form = document.querySelector('form');
+const form = document.querySelector('#insert-form');
 const resultMessage = document.querySelector('#result-message');
 const submitButton = form.querySelector('button[type="submit"]');
+const queryForm = document.querySelector('#date-query-form');
+const queryDateInput = document.querySelector('#query-adjustment-date');
 const priceData = document.querySelector('#price-data');
 const priceDataStatus = document.querySelector('#price-data-status');
+const priceTable = document.querySelector('#price-table');
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+let priceRows = [];
+let queryDate = '';
+let sortKey = 'adjustment_date';
+let sortDirection = 'descending';
+
+function normalizeDate(value) {
+  const match = String(value).match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/);
+  if (!match) return '';
+
+  return `${match[1]}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}`;
+}
+
+function compareValues(left, right, type) {
+  if (type === 'number') {
+    return Number(left) - Number(right);
+  }
+
+  const leftDate = normalizeDate(left);
+  const rightDate = normalizeDate(right);
+
+  if (leftDate && rightDate) {
+    return leftDate < rightDate ? -1 : leftDate > rightDate ? 1 : 0;
+  }
+
+  return collator.compare(String(left), String(right));
+}
+
+function updateSortHeaders() {
+  for (const header of priceTable.tHead.rows[0].cells) {
+    header.removeAttribute('aria-sort');
+    if (header.dataset.sortKey === sortKey) {
+      header.setAttribute('aria-sort', sortDirection);
+    }
+  }
+}
+
+function renderPriceRows() {
+  const factor = sortDirection === 'ascending' ? 1 : -1;
+  const matchingRows = queryDate
+    ? priceRows.filter((row) => normalizeDate(row.adjustment_date) === queryDate)
+    : priceRows;
+  const rows = [...matchingRows].sort((left, right) => (
+    factor * compareValues(
+      left[sortKey],
+      right[sortKey],
+      sortKey === 'adjustment_date' ? 'date' : 'number',
+    )
+  ));
+
+  priceData.replaceChildren();
+  for (const row of rows) {
+    const tableRow = document.createElement('tr');
+    for (const value of [
+      formatDateLabel(row.adjustment_date),
+      row.unleaded_92,
+      row.unleaded_95,
+    ]) {
+      const cell = document.createElement('td');
+      cell.dataset.value = String(value);
+      cell.textContent = String(value);
+      tableRow.append(cell);
+    }
+    priceData.append(tableRow);
+  }
+
+  return rows.length;
+}
+
+function updatePriceDataStatus(count) {
+  priceDataStatus.textContent = queryDate
+    ? count
+      ? `${queryDate} 查詢結果：${count} 筆資料`
+      : `${queryDate} 查無油價資料`
+    : `共 ${count} 筆資料`;
+}
+
+function sortTable(button) {
+  const header = button.closest('th');
+  const key = header.dataset.sortKey;
+  const direction = key === sortKey
+    ? sortDirection === 'ascending' ? 'descending' : 'ascending'
+    : 'ascending';
+  const factor = direction === 'ascending' ? 1 : -1;
+  const columnIndex = header.cellIndex;
+
+  sortKey = key;
+  sortDirection = direction;
+  updateSortHeaders();
+
+  const rows = [...priceData.rows].sort((left, right) => (
+    factor * compareValues(
+      left.cells[columnIndex].dataset.value,
+      right.cells[columnIndex].dataset.value,
+      header.dataset.type,
+    )
+  ));
+  for (const row of rows) {
+    priceData.append(row);
+  }
+
+  const columnName = button.textContent.trim();
+  const directionName = direction === 'ascending' ? '升冪' : '降冪';
+  const queryLabel = queryDate ? `${queryDate} 查詢結果，` : '';
+  priceDataStatus.textContent = `${queryLabel}依${columnName}${directionName}排序，共 ${rows.length} 筆資料`;
+}
 
 // 用來存放目前的圖表實例，避免重複繪製時重疊
 let priceChartInstance = null;
@@ -143,23 +252,11 @@ async function loadPrices() {
       throw new Error(rows.error || '載入油價資料失敗。');
     }
 
-    priceData.replaceChildren();
-    for (const row of rows) {
-      const tableRow = document.createElement('tr');
-      for (const value of [
-        formatDateLabel(row.adjustment_date),
-        row.unleaded_92,
-        row.unleaded_95,
-      ]) {
-        const cell = document.createElement('td');
-        cell.textContent = String(value);
-        tableRow.append(cell);
-      }
-      priceData.append(tableRow);
-    }
-
+    priceRows = rows;
+    const visibleCount = renderPriceRows();
     renderChart(rows);
-    priceDataStatus.textContent = `共 ${rows.length} 筆資料`;
+    updateSortHeaders();
+    updatePriceDataStatus(visibleCount);
   } catch (error) {
     priceDataStatus.textContent = error instanceof Error
       ? `載入油價資料失敗：${error.message}`
@@ -197,6 +294,29 @@ form.addEventListener('submit', async (event) => {
     submitButton.disabled = false;
   }
 });
+
+queryForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  queryDate = queryDateInput.value;
+  updatePriceDataStatus(renderPriceRows());
+});
+
+queryForm.addEventListener('reset', () => {
+  queryDate = '';
+  updatePriceDataStatus(renderPriceRows());
+});
+
+priceTable.addEventListener('command', (event) => {
+  if (event.command === '--sort') {
+    sortTable(event.source);
+  }
+});
+
+if (!('commandForElement' in HTMLButtonElement.prototype)) {
+  for (const button of priceTable.querySelectorAll('thead button[command="--sort"]')) {
+    button.addEventListener('click', () => sortTable(button));
+  }
+}
 
 loadPrices();
 

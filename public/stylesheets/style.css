@@ -145,6 +145,43 @@ form p {
   gap: 0.45rem;
 }
 
+.search-form {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.search-form button[type="submit"] {
+  grid-column: auto;
+  justify-self: stretch;
+}
+
+.search-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.search-actions button {
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.search-actions button[type="reset"] {
+  color: var(--text-primary);
+  background: var(--surface-subtle);
+}
+
+.search-actions button:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
 label {
   font-size: 0.875rem;
   font-weight: 600;
@@ -269,13 +306,45 @@ caption {
 }
 
 thead th {
-  padding: 0.85rem 1.25rem;
+  padding: 0;
   font-size: 0.85rem;
   font-weight: 700;
   color: #0c4a6e;
   background: var(--accent-soft);
   border-bottom: 2px solid #bae6fd;
   white-space: nowrap;
+}
+
+.sort-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.85rem 1.25rem;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.sort-button:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: -3px;
+}
+
+.sort-indicator::before {
+  content: "↕";
+}
+
+th[aria-sort="ascending"] .sort-indicator::before {
+  content: "↑";
+}
+
+th[aria-sort="descending"] .sort-indicator::before {
+  content: "↓";
 }
 
 tbody td {
@@ -321,6 +390,14 @@ tbody td:nth-child(3) {
   form {
     grid-template-columns: 1fr;
     padding: 1.25rem;
+  }
+
+  .search-form {
+    grid-template-columns: 1fr;
+  }
+
+  .search-actions {
+    flex-direction: column;
   }
 
   button[type="submit"] {
@@ -392,4 +469,21 @@ tbody td:nth-child(3) {
   .ride-photo img {
     height: 200px;
   }
+}
+.data-source {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.data-source a {
+  color: var(--accent-blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.data-source a:hover,
+.data-source a:focus-visible {
+  color: #0369a1;
 }

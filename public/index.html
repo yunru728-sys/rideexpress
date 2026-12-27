@@ -23,7 +23,7 @@
   </small></figcaption>
       </figure>
     </section>
-    <form>
+    <form id="insert-form">
       <p>
         <label for="adjustment_date">調價日期</label>
         <input id="adjustment_date" name="adjustment_date" type="date" required>
@@ -48,20 +48,52 @@
     </section>
     <section aria-labelledby="price-data-title">
       <h2 id="price-data-title">所有調價資料</h2>
+      <search>
+        <form id="date-query-form" class="search-form">
+          <p>
+            <label for="query-adjustment-date">查詢調價日期</label>
+            <input id="query-adjustment-date" name="adjustment_date" type="date">
+          </p>
+          <div class="search-actions">
+            <button type="submit">查詢日期油價</button>
+            <button type="reset">顯示全部</button>
+          </div>
+        </form>
+      </search>
       <p id="price-data-status" role="status" aria-live="polite"></p>
       <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="price-table-caption">
-        <table>
+        <table id="price-table">
           <caption id="price-table-caption">調價日期與油價資料</caption>
           <thead>
             <tr>
-              <th scope="col">調價日期</th>
-              <th scope="col">92 無鉛汽油</th>
-              <th scope="col">95 無鉛汽油</th>
+              <th scope="col" data-sort-key="adjustment_date" data-type="date" aria-sort="descending">
+                <button type="button" class="sort-button" commandfor="price-table" command="--sort" aria-description="Sortable">
+                  調價日期 <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-sort-key="unleaded_92" data-type="number">
+                <button type="button" class="sort-button" commandfor="price-table" command="--sort" aria-description="Sortable">
+                  92 無鉛汽油 <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-sort-key="unleaded_95" data-type="number">
+                <button type="button" class="sort-button" commandfor="price-table" command="--sort" aria-description="Sortable">
+                  95 無鉛汽油 <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
             </tr>
           </thead>
           <tbody id="price-data"></tbody>
         </table>
       </div>
+      <p class="data-source">
+  油價資料來源：
+  <a href="https://www.cpc.com.tw/CP/50" target="_blank" rel="noopener noreferrer">
+    台灣中油全球資訊網－汽、柴、燃油歷史價格
+  </a>
+  （實際售價以各加油站現場公告為準）
+</p>
+
     </section>
   </main>
   <script src="/javascripts/insert.js" defer></script>
