@@ -1,32 +1,11 @@
 import express from 'express';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import fs from 'node:fs';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
-import sqlite3 from 'sqlite3';
 
 import indexRouter from './routes/index.js';
 import usersRouter from './routes/users.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const dbDirectory = path.join(__dirname, 'db');
-const dbPath = path.join(dbDirectory, 'sqlite.db');
-
-fs.mkdirSync(dbDirectory, { recursive: true });
-
-const database = new sqlite3.Database(
-  dbPath,
-  sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE,
-  (error) => {
-    if (error) {
-      console.error(`無法開啟 SQLite 資料庫：${error.message}`);
-      return;
-    }
-
-    console.log(`SQLite 資料庫已成功開啟：${dbPath}`);
-  },
-);
+import database from './db.js';
 
 const app = express();
 

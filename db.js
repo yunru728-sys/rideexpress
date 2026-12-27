@@ -1,11 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import sqlite3 from 'sqlite3';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const dbDirectory = path.join(__dirname, 'db');
-const dbPath = path.join(dbDirectory, 'sqlite.db');
+const dbDirectory = process.env.WEBSITE_SITE_NAME ? '/home/data' : '.';
+const dbPath = path.join(dbDirectory, 'data.db');
 
 fs.mkdirSync(dbDirectory, { recursive: true });
 
