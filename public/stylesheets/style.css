@@ -69,24 +69,21 @@ main {
 .page-heading {
   display: grid;
   gap: 0.5rem;
-}
-
-h1 {
-  margin: 0;
   padding: 1.25rem 1.5rem;
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--text-primary);
   background: var(--surface-card);
   border: 1px solid var(--border-light);
   border-left: 5px solid var(--accent-blue);
   border-radius: var(--radius-md);
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   position: relative;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
   text-align: center;
 }
 
@@ -97,16 +94,16 @@ h1 {
   text-align: center;
 }
 
-h1::before {
+.page-heading::before {
   content: "";
   position: absolute;
   inset-inline-start: 1.5rem;
+  top: 1.8rem;
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: var(--accent-light);
   box-shadow: 0 0 8px var(--accent-light);
-  flex-shrink: 0;
 }
 
 h2 {
@@ -456,14 +453,18 @@ tbody td:nth-child(3) {
     padding: 1rem 0.75rem 3rem;
   }
 
+  .page-heading {
+    padding: 1rem;
+  }
+
   h1 {
     font-size: clamp(0.9rem, 3.8vw, 1.25rem);
-    padding: 1rem;
     white-space: nowrap;
   }
 
-  h1::before {
+  .page-heading::before {
     inset-inline-start: 0.5rem;
+    top: 1.45rem;
   }
 
   form {
