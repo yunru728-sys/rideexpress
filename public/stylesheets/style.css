@@ -368,6 +368,38 @@ tbody tr:hover {
   transition: background-color 0.15s ease;
 }
 
+.action-column,
+.action-cell {
+  text-align: center;
+}
+
+.delete-button {
+  min-height: 36px;
+  padding: 0.45rem 0.75rem;
+  color: #991b1b;
+  font: inherit;
+  font-weight: 700;
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.delete-button:hover {
+  background: #ffe4e6;
+  border-color: #fda4af;
+}
+
+.delete-button:focus-visible {
+  outline: 2px solid #e11d48;
+  outline-offset: 2px;
+}
+
+.delete-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
 /* 價格欄位（第 2、3 欄）靠右或微調強調 */
 thead th:nth-child(2),
 thead th:nth-child(3),

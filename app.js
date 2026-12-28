@@ -24,9 +24,34 @@ app.get('/health', (req, res) => {
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 
+function parseAdjustmentDate(value) {
+  if (typeof value !== 'string') return null;
+
+  const match = value.match(/^(\d{4})([-/])(\d{1,2})\2(\d{1,2})$/);
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[3]);
+  const day = Number(match[4]);
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [
+    31, leapYear ? 29 : 28, 31, 30, 31, 30,
+    31, 31, 30, 31, 30, 31,
+  ];
+
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth[month - 1]) {
+    return null;
+  }
+
+  return {
+    databaseDate: `${year}/${month}/${day}`,
+    isoDate: `${match[1]}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+  };
+}
+
 app.post('/api/insert', (req, res) => {
   const { adjustment_date, unleaded_92, unleaded_95 } = req.body;
-  const date = new Date(`${adjustment_date}T00:00:00.000Z`);
+  const parsedDate = parseAdjustmentDate(adjustment_date);
   const price92 = Number(unleaded_92);
   const price95 = Number(unleaded_95);
   const validPriceInput = (value) => (
@@ -37,10 +62,7 @@ app.post('/api/insert', (req, res) => {
   );
 
   if (
-    typeof adjustment_date !== 'string'
-    || !/^\d{4}-\d{2}-\d{2}$/.test(adjustment_date)
-    || Number.isNaN(date.getTime())
-    || date.toISOString().slice(0, 10) !== adjustment_date
+    !parsedDate
     || !validPriceInput(unleaded_92)
     || !validPriceInput(unleaded_95)
   ) {
@@ -50,7 +72,7 @@ app.post('/api/insert', (req, res) => {
 
   database.run(
     'INSERT INTO oil_prices (adjustment_date, unleaded_92, unleaded_95) VALUES (?, ?, ?)',
-    [adjustment_date, price92, price95],
+    [parsedDate.databaseDate, price92, price95],
     (error) => {
       if (error) {
         console.error(`新增油價資料失敗：${error.message}`);
@@ -59,6 +81,39 @@ app.post('/api/insert', (req, res) => {
       }
 
       res.status(201).json({ message: '油價資料新增成功。' });
+    },
+  );
+});
+
+app.delete('/api/data', (req, res) => {
+  const { adjustment_date } = req.query;
+  const parsedDate = parseAdjustmentDate(adjustment_date);
+
+  if (!parsedDate) {
+    res.status(400).json({ message: '請提供有效的調價日期。' });
+    return;
+  }
+
+  database.run(
+    `DELETE FROM oil_prices
+     WHERE adjustment_date IN (?, ?, ?)`,
+    [adjustment_date, parsedDate.databaseDate, parsedDate.isoDate],
+    function (error) {
+      if (error) {
+        console.error(`移除油價資料失敗：${error.message}`);
+        res.status(500).json({ message: '移除油價資料失敗。' });
+        return;
+      }
+
+      if (this.changes === 0) {
+        res.status(404).json({ message: '找不到要移除的油價資料。' });
+        return;
+      }
+
+      res.json({
+        message: `${parsedDate.databaseDate} 油價資料移除成功。`,
+        removed: this.changes,
+      });
     },
   );
 });

@@ -69,6 +69,19 @@ function renderPriceRows() {
       cell.textContent = String(value);
       tableRow.append(cell);
     }
+    const actionCell = document.createElement('td');
+    actionCell.className = 'action-cell';
+    const deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.className = 'delete-button';
+    deleteButton.dataset.adjustmentDate = formatDateLabel(row.adjustment_date);
+    deleteButton.textContent = '移除';
+    deleteButton.setAttribute(
+      'aria-label',
+      `移除 ${formatDateLabel(row.adjustment_date)} 的油價資料`,
+    );
+    actionCell.append(deleteButton);
+    tableRow.append(actionCell);
     priceData.append(tableRow);
   }
 
@@ -304,6 +317,36 @@ queryForm.addEventListener('submit', (event) => {
 queryForm.addEventListener('reset', () => {
   queryDate = '';
   updatePriceDataStatus(renderPriceRows());
+});
+
+priceData.addEventListener('click', async (event) => {
+  const deleteButton = event.target.closest('.delete-button');
+  if (!deleteButton) return;
+
+  const adjustmentDate = deleteButton.dataset.adjustmentDate;
+  if (!window.confirm(`確定要移除 ${adjustmentDate} 的油價資料嗎？此操作無法復原。`)) {
+    return;
+  }
+
+  deleteButton.disabled = true;
+  try {
+    const params = new URLSearchParams({ adjustment_date: adjustmentDate });
+    const response = await fetch(`/api/data?${params}`, { method: 'DELETE' });
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || '移除油價資料失敗。');
+    }
+
+    priceDataStatus.textContent = result.message;
+    await loadPrices();
+  } catch (error) {
+    priceDataStatus.textContent = error instanceof Error
+      ? error.message
+      : '移除油價資料失敗。';
+  } finally {
+    deleteButton.disabled = false;
+  }
 });
 
 priceTable.addEventListener('command', (event) => {
