@@ -120,7 +120,8 @@ function sortTable(button) {
     priceData.append(row);
   }
 
-  const columnName = button.textContent.trim();
+  const columnName = button.querySelector('.sort-label-full')?.textContent.trim()
+    || button.textContent.trim();
   const directionName = direction === 'ascending' ? '升冪' : '降冪';
   const queryLabel = queryDate ? `${queryDate} 查詢結果，` : '';
   priceDataStatus.textContent = `${queryLabel}依${columnName}${directionName}排序，共 ${rows.length} 筆資料`;

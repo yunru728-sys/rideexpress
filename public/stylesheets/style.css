@@ -335,6 +335,10 @@ thead th {
   outline-offset: -3px;
 }
 
+.sort-label-mobile {
+  display: none;
+}
+
 .sort-indicator::before {
   content: "↕";
 }
@@ -444,6 +448,51 @@ tbody td:nth-child(3) {
   thead th,
   tbody td {
     padding: 0.75rem 0.85rem;
+  }
+
+  #price-table {
+    table-layout: fixed;
+  }
+
+  #price-table th:nth-child(1) {
+    width: 25%;
+  }
+
+  #price-table th:nth-child(2),
+  #price-table th:nth-child(3) {
+    width: 28%;
+  }
+
+  #price-table th:nth-child(4) {
+    width: 19%;
+  }
+
+  #price-table .sort-button {
+    justify-content: center;
+    gap: 0.15rem;
+    min-height: 44px;
+    padding: 0.5rem 0.15rem;
+    font-size: 0.62rem;
+  }
+
+  #price-table .sort-label-full {
+    display: none;
+  }
+
+  #price-table .sort-label-mobile {
+    display: inline;
+  }
+
+  #price-table tbody td {
+    padding: 0.55rem 0.15rem;
+    font-size: 0.65rem;
+  }
+
+  #price-table .delete-button {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.4rem 0.1rem;
+    font-size: 0.7rem;
   }
 }
 /* 圖表容器 */
