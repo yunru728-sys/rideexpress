@@ -10,7 +10,7 @@ const dbDirectory = isAzureApp
   : '.';
 const dbPath = path.join(dbDirectory, 'data.db');
 const bundledDbPath = path.join(__dirname, 'data.db');
-const bundledDataMigration = 'sync_oil_prices_from_bundle_2026_12_28';
+const bundledDataMigration = 'sync_oil_prices_from_bundle_2026_12_29';
 
 fs.mkdirSync(dbDirectory, { recursive: true });
 
