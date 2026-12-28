@@ -7,11 +7,14 @@ const queryDateInput = document.querySelector('#query-adjustment-date');
 const priceData = document.querySelector('#price-data');
 const priceDataStatus = document.querySelector('#price-data-status');
 const priceTable = document.querySelector('#price-table');
+const deleteConfirmDialog = document.querySelector('#delete-confirm-dialog');
+const deleteConfirmDescription = document.querySelector('#delete-confirm-description');
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 let priceRows = [];
 let queryDate = '';
 let sortKey = 'adjustment_date';
 let sortDirection = 'descending';
+let pendingDeleteButton = null;
 
 function normalizeDate(value) {
   const match = String(value).match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/);
@@ -76,7 +79,13 @@ function renderPriceRows() {
     deleteButton.type = 'button';
     deleteButton.className = 'delete-button';
     deleteButton.dataset.adjustmentDate = formatDateLabel(row.adjustment_date);
-    deleteButton.textContent = '移除';
+    deleteButton.title = '移除資料';
+    deleteButton.innerHTML = `
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-2 6h10l-.7 9.2A2 2 0 0 1 14.3 20H9.7a2 2 0 0 1-2-1.8L7 9Zm3 2v6m4-6v6" />
+      </svg>
+      <span class="visually-hidden">移除</span>
+    `;
     deleteButton.setAttribute(
       'aria-label',
       `移除 ${formatDateLabel(row.adjustment_date)} 的油價資料`,
@@ -351,10 +360,21 @@ priceData.addEventListener('click', async (event) => {
   if (!deleteButton) return;
 
   const adjustmentDate = deleteButton.dataset.adjustmentDate;
-  if (!window.confirm(`確定要移除 ${adjustmentDate} 的油價資料嗎？此操作無法復原。`)) {
-    return;
-  }
+  pendingDeleteButton = deleteButton;
+  deleteConfirmDescription.textContent =
+    `確定要移除 ${adjustmentDate} 的油價資料嗎？此操作無法復原。`;
+  deleteConfirmDialog.showModal();
+});
 
+deleteConfirmDialog.addEventListener('close', async () => {
+  const shouldDelete = deleteConfirmDialog.returnValue === 'delete';
+  const deleteButton = pendingDeleteButton;
+  pendingDeleteButton = null;
+  deleteConfirmDialog.returnValue = '';
+
+  if (!shouldDelete || !deleteButton) return;
+
+  const adjustmentDate = deleteButton.dataset.adjustmentDate;
   deleteButton.disabled = true;
   try {
     const params = new URLSearchParams({ adjustment_date: adjustmentDate });

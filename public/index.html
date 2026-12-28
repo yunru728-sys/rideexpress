@@ -99,6 +99,14 @@
 
     </section>
   </main>
+  <dialog id="delete-confirm-dialog" class="delete-confirm-dialog" aria-labelledby="delete-confirm-title" aria-describedby="delete-confirm-description" closedby="any">
+    <h2 id="delete-confirm-title">移除油價資料？</h2>
+    <p id="delete-confirm-description"></p>
+    <form method="dialog" class="delete-confirm-actions">
+      <button type="submit" value="cancel" class="confirm-cancel-button" autofocus>取消</button>
+      <button type="submit" value="delete" class="confirm-delete-button">確認移除</button>
+    </form>
+  </dialog>
   <script src="/javascripts/insert.js" defer></script>
 </body>
 </html>
