@@ -252,6 +252,29 @@ button[type="submit"]:focus-visible {
   outline-offset: 2px;
 }
 
+.sync-button {
+  min-height: 44px;
+  margin-top: 0.75rem;
+  padding: 0.7rem 1.25rem;
+  font: inherit;
+  font-weight: 600;
+  color: #ffffff;
+  background: #475569;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.sync-button:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+.sync-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
 /* 狀態訊息列 */
 #result-message:not(:empty),
 #price-data-status:not(:empty) {

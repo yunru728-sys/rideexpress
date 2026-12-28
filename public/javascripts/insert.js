@@ -1,6 +1,7 @@
 const form = document.querySelector('#insert-form');
 const resultMessage = document.querySelector('#result-message');
 const submitButton = form.querySelector('button[type="submit"]');
+const syncButton = document.querySelector('#sync-cpc-prices');
 const queryForm = document.querySelector('#date-query-form');
 const queryDateInput = document.querySelector('#query-adjustment-date');
 const priceData = document.querySelector('#price-data');
@@ -306,6 +307,31 @@ form.addEventListener('submit', async (event) => {
       : '送出資料時發生錯誤。';
   } finally {
     submitButton.disabled = false;
+  }
+});
+
+syncButton.addEventListener('click', async () => {
+  syncButton.disabled = true;
+  syncButton.textContent = '同步中...';
+  resultMessage.textContent = '正在向中油查詢最新油價...';
+
+  try {
+    const response = await fetch('/api/sync-prices', { method: 'POST' });
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || '同步中油油價失敗。');
+    }
+
+    resultMessage.textContent = result.message;
+    await loadPrices();
+  } catch (error) {
+    resultMessage.textContent = error instanceof Error
+      ? error.message
+      : '同步中油油價時發生錯誤。';
+  } finally {
+    syncButton.disabled = false;
+    syncButton.textContent = '同步中油最新油價';
   }
 });
 

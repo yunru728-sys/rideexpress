@@ -7,6 +7,7 @@ import logger from 'morgan';
 import indexRouter from './routes/index.js';
 import usersRouter from './routes/users.js';
 import database from './db.js';
+import { fetchCpcGasolinePrices } from './cpcPriceScraper.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -81,6 +82,67 @@ app.post('/api/insert', (req, res) => {
       }
 
       res.status(201).json({ message: '油價資料新增成功。' });
+    },
+  );
+});
+
+app.post('/api/sync-prices', async (req, res) => {
+  let prices;
+  try {
+    prices = await fetchCpcGasolinePrices();
+  } catch (error) {
+    console.error(`取得中油最新油價失敗：${error.message}`);
+    res.status(502).json({ message: '取得中油最新油價失敗，請稍後再試。' });
+    return;
+  }
+
+  const parsedDate = parseAdjustmentDate(prices.adjustment_date);
+  if (!parsedDate) {
+    console.error('中油 API 回傳的牌價生效日期無效。');
+    res.status(502).json({ message: '中油 API 回傳的牌價生效日期無效。' });
+    return;
+  }
+
+  const [year, month, day] = parsedDate.databaseDate.split('/');
+  const paddedDate = `${year}/${month.padStart(2, '0')}/${day.padStart(2, '0')}`;
+  const dateValues = [
+    parsedDate.databaseDate,
+    parsedDate.isoDate,
+    paddedDate,
+  ];
+
+  database.get(
+    `SELECT rowid FROM oil_prices
+     WHERE adjustment_date IN (?, ?, ?)
+     ORDER BY rowid DESC
+     LIMIT 1`,
+    dateValues,
+    (findError, existingRow) => {
+      if (findError) {
+        console.error(`查詢既有中油油價失敗：${findError.message}`);
+        res.status(500).json({ message: '儲存中油油價時發生錯誤。' });
+        return;
+      }
+
+      const statement = existingRow
+        ? 'UPDATE oil_prices SET unleaded_92 = ?, unleaded_95 = ? WHERE rowid = ?'
+        : 'INSERT INTO oil_prices (adjustment_date, unleaded_92, unleaded_95) VALUES (?, ?, ?)';
+      const values = existingRow
+        ? [prices.unleaded_92, prices.unleaded_95, existingRow.rowid]
+        : [parsedDate.databaseDate, prices.unleaded_92, prices.unleaded_95];
+
+      database.run(statement, values, (saveError) => {
+        if (saveError) {
+          console.error(`儲存中油油價失敗：${saveError.message}`);
+          res.status(500).json({ message: '儲存中油油價時發生錯誤。' });
+          return;
+        }
+
+        res.json({
+          message: `中油油價已${existingRow ? '更新' : '新增'}：${parsedDate.databaseDate}，92 無鉛 ${prices.unleaded_92} 元/L、95 無鉛 ${prices.unleaded_95} 元/L。`,
+          ...prices,
+        });
+      });
     },
   );
 });
