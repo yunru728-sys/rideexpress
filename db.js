@@ -16,7 +16,21 @@ const database = new sqlite3.Database(
       return;
     }
 
-    console.log(`SQLite 資料庫已成功開啟：${dbPath}`);
+    database.run(
+      `CREATE TABLE IF NOT EXISTS oil_prices (
+        adjustment_date TEXT NOT NULL,
+        unleaded_92 REAL NOT NULL,
+        unleaded_95 REAL NOT NULL
+      )`,
+      (schemaError) => {
+        if (schemaError) {
+          console.error(`無法初始化 SQLite 資料表：${schemaError.message}`);
+          return;
+        }
+
+        console.log(`SQLite 資料庫已成功開啟：${dbPath}`);
+      },
+    );
   },
 );
 

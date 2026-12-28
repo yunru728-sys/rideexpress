@@ -1,4 +1,4 @@
 node_modules/
 .env
-db/SQLite.db
+db/sqlite.db
 .copilot-azure/
