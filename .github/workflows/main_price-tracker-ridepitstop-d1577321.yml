@@ -55,6 +55,15 @@ jobs:
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_FA1EBBFD90354C3084CCCD793EB0854B }}
           subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_1E1E32ACFF624FC5930A24803D4F26A5 }}
 
+      - name: Start Azure Web App
+        run: |
+          resource_group=$(az webapp list --query "[?name=='price-tracker-ridepitstop-d1577321'].resourceGroup | [0]" --output tsv)
+          if [ -z "$resource_group" ]; then
+            echo "::error::Azure Web App price-tracker-ridepitstop-d1577321 was not found."
+            exit 1
+          fi
+          az webapp start --name price-tracker-ridepitstop-d1577321 --resource-group "$resource_group"
+
       - name: 'Deploy to Azure Web App'
         id: deploy-to-webapp
         uses: azure/webapps-deploy@v3
