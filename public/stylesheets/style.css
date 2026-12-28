@@ -439,12 +439,18 @@ tbody tr:hover {
   opacity: 0.6;
 }
 
-/* 價格欄位（第 2、3 欄）靠右或微調強調 */
+/* 價格欄位（第 2、3 欄）置中 */
 thead th:nth-child(2),
 thead th:nth-child(3),
 tbody td:nth-child(2),
 tbody td:nth-child(3) {
-  text-align: right;
+  text-align: center;
+}
+
+thead th:nth-child(2) .sort-button,
+thead th:nth-child(3) .sort-button {
+  justify-content: center;
+  gap: 0.15rem;
 }
 
 /* 響應式設計：手機版自動改為單欄 */
