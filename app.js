@@ -1,5 +1,6 @@
 import express from 'express';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
 
@@ -7,6 +8,7 @@ import indexRouter from './routes/index.js';
 import usersRouter from './routes/users.js';
 import database from './db.js';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 
 app.use(logger('dev'));
